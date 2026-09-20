@@ -1,0 +1,51 @@
+:root {
+  /* chrome */
+  --ink: #151a17;
+  --ink-2: #232a26;
+  --cream: #efe7cc;
+  --cream-hi: #fbf6e3;
+  --cream-lo: #d3c8a3;
+  --cream-lo2: #ada27d;
+  --paper: #f6f0da;
+
+  /* CRT content */
+  --screen: #1b211e;
+  --screen-2: #212925;
+  --screen-3: #303b35;
+  --screen-4: #435248;
+  --text: #e9e3cc;
+  --text-dim: #b9b9a3;
+  --muted: #869384;
+
+  /* accents */
+  --green: #45c07a;
+  --green-hi: #82e2a8;
+  --green-lo: #2b8f57;
+  --green-deep: #1c5237;
+  --danger: #e2705a;
+  --warn: #e0b64a;
+
+  /* desktop */
+  --desk: #2f9e63;
+  --desk-dot: #289056;
+  --desk-edge: #237f4c;
+  --cloud: #efe7cc;
+  --cloud-shade: #bfdcb4;
+
+  --shadow: rgba(8, 12, 10, 0.5);
+  --icon-accent: var(--green);
+
+  --font-pixel: 'Silkscreen', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-mono: 'VT323', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --bar-h: 46px;
+  --task-h: 48px;
+  --bezel: 10px;
+
+  --cursor-default: default;
+  --cursor-pointer: pointer;
+
+  /* 1px pixel dot pattern used by title-bar grips (masked so colour is themeable) */
+  --dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect width='2' height='2'/%3E%3C/svg%3E");
+  --checker: repeating-conic-gradient(var(--cream) 0 25%, var(--cream-lo) 0 50%) 0 0 / 4px 4px;
+}
