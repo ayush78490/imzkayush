@@ -1,0 +1,104 @@
+/* =====================================================================
+   BLOCKFALL.EXE (desktop game + idle screensaver)
+   ===================================================================== */
+.game {
+  position: absolute;
+  z-index: 0;
+}
+.game.is-hidden {
+  display: none;
+}
+
+/* on the desktop, in the space between the icons and the bot */
+.game.is-desk {
+  top: var(--pad-t);
+  bottom: var(--pad-b);
+  left: calc(var(--pad-x) + var(--icons-w) + 16px);
+  right: calc(var(--pad-x) + 150px);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.game__panel {
+  padding: 12px 16px;
+  pointer-events: auto;
+  cursor: var(--cursor-pointer);
+  background: rgba(21, 26, 23, 0.84);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--shadow);
+  animation: rise 0.3s ease-out both;
+}
+.game__panel:focus {
+  outline: none;
+}
+.game__panel:focus-visible,
+.game__panel:focus {
+  border-color: var(--green);
+}
+.game__screen {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 2.2vh, 20px);
+  line-height: 1;
+  white-space: pre;
+  color: var(--green-hi);
+  text-shadow: 0 0 6px rgba(95, 211, 148, 0.35);
+  /* repaints stay inside this box */
+  contain: layout paint;
+  user-select: none;
+}
+
+/* screensaver: covers the whole desktop, windows included */
+.game.is-saver {
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    #0b0e0c;
+  animation: saver-in 0.5s ease-out both;
+}
+.game.is-saver .game__panel {
+  cursor: var(--cursor-default);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.game.is-saver .game__screen {
+  font-size: clamp(12px, 2.6vh, 24px);
+  text-shadow: none; /* a glow on every glyph is the costliest thing to repaint */
+}
+/* Nothing under the screensaver is visible, so stop it animating and painting.
+   (A class on <html> set once by DesktopGame, rather than :has(), which Chrome
+   would re-evaluate on every frame the game draws.) */
+.os-screensaver .desktop > :not(.game),
+.os-screensaver .crt {
+  visibility: hidden;
+}
+.os-screensaver .desktop > :not(.game),
+.os-screensaver .desktop > :not(.game) *,
+.os-screensaver .crt {
+  animation-play-state: paused !important;
+}
+.game__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+  animation: saver-blink 2s steps(1) infinite;
+}
+@keyframes saver-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes saver-blink {
+  50% {
+    opacity: 0.4;
+  }
+}

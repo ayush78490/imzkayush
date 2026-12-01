@@ -14,10 +14,11 @@ export type AppId =
   | 'browser'
   | 'source'
   | 'contact'
+  | 'terminal'
   | 'notfound';
 
 export type Route =
-  | { app: 'home' | 'about' | 'education' | 'experience' | 'projects' | 'contact' }
+  | { app: 'home' | 'about' | 'education' | 'experience' | 'projects' | 'contact' | 'terminal' }
   | { app: 'project'; slug: string }
   | { app: 'browser'; slug: string }
   | { app: 'source'; slug: string }
@@ -35,7 +36,7 @@ export function parseRoute(pathname: string): Route {
   const seg = path.split('/').filter(Boolean);
   if (seg.length === 0) return { app: 'home' };
   const [a, slug, sub] = seg;
-  if (seg.length === 1 && (a === 'about' || a === 'education' || a === 'experience' || a === 'projects' || a === 'contact')) {
+  if (seg.length === 1 && (a === 'about' || a === 'education' || a === 'experience' || a === 'projects' || a === 'contact' || a === 'terminal')) {
     return { app: a };
   }
   if (a === 'projects' && slug && !sub) return { app: 'project', slug };

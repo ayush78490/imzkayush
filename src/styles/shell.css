@@ -6,7 +6,6 @@
   display: grid;
   grid-template-rows: var(--bar-h) minmax(0, 1fr) var(--task-h);
   height: calc(100dvh - var(--bezel) * 2);
-  min-height: 620px;
   margin: var(--bezel);
   overflow: hidden;
   background: var(--desk);
@@ -393,24 +392,22 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(250px, 21vw, 320px);
-  grid-template-rows: minmax(0, 1fr) clamp(118px, 17vh, 150px);
-  grid-template-areas:
-    'main side'
-    'files side';
+  /* Fixed icon column: an auto track would be sized as if every icon sat in one row. */
+  --icons-w: 120px;
+  grid-template-columns: var(--icons-w) minmax(0, 1fr) clamp(120px, 10vw, 150px);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'icons main .';
   gap: 16px 18px;
   min-height: 0;
-  padding: 18px 22px 16px;
+  --pad-t: 18px;
+  --pad-x: 22px;
+  --pad-b: 16px;
+  padding: var(--pad-t) var(--pad-x) var(--pad-b);
   overflow: hidden;
   background:
     radial-gradient(var(--desk-dot) 1px, transparent 1.6px) 0 0 / 6px 6px,
     radial-gradient(ellipse at 50% 40%, transparent 55%, var(--desk-edge) 100%),
     var(--desk);
-}
-.desktop.no-files {
-  grid-template-areas:
-    'main side'
-    'main side';
 }
 
 .desktop__main {
@@ -421,21 +418,6 @@
 }
 .desktop__main:focus-visible {
   outline: none;
-}
-.desktop__side {
-  grid-area: side;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-height: 0;
-  padding-bottom: 130px;
-}
-.desktop__files {
-  grid-area: files;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 18px;
-  min-height: 0;
 }
 
 /* ---------- clouds + mascot ---------- */
@@ -464,6 +446,7 @@
   }
 }
 
+/* ---------- AYUSH_BOT: the avatar in the corner, animated as a little bot ---------- */
 .mascot {
   position: absolute;
   right: 14px;
@@ -471,23 +454,393 @@
   z-index: 5;
   display: flex;
   align-items: flex-end;
-  gap: 4px;
-  pointer-events: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: var(--cursor-pointer);
+}
+.mascot:focus-visible {
+  outline: 3px dotted var(--cream);
+  outline-offset: 4px;
+}
+
+/* bobbing avatar + antenna + chest status screen */
+.mascot__bot {
+  position: relative;
+  display: block;
+  animation: bot-bob 2.6s steps(4, jump-none) infinite;
 }
 .mascot__sprite {
+  display: block;
   width: 132px;
   height: auto;
-  filter: drop-shadow(4px 0 0 rgba(0, 0, 0, 0.18));
+  animation: bot-glow 3.2s steps(1) infinite;
 }
-.mascot__quote {
-  margin-bottom: 26px;
+.mascot:hover .mascot__bot {
+  animation: bot-wiggle 0.5s steps(2, jump-none) infinite;
+}
+.mascot.is-talking .mascot__bot {
+  animation: bot-talk 0.36s steps(2, jump-none) infinite;
+}
+.mascot.is-open .mascot__sprite {
+  filter: drop-shadow(2px 0 0 var(--green-hi)) drop-shadow(-2px 0 0 var(--green-hi)) drop-shadow(0 -2px 0 var(--green-hi));
+  animation: none;
+}
+
+.mascot__antenna {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 4px;
+  height: 18px;
+  background: var(--ink);
+  transform: translateX(-50%);
+}
+.mascot__antenna::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -10px;
+  width: 12px;
+  height: 10px;
+  background: var(--danger);
+  box-shadow:
+    inset -3px -3px 0 rgba(0, 0, 0, 0.25),
+    0 0 0 2px var(--ink);
+  animation: bot-led 1.6s steps(1) infinite;
+}
+.mascot.is-open .mascot__antenna::before {
+  background: var(--green-hi);
+  animation: none;
+}
+.mascot.is-talking .mascot__antenna::before {
+  background: var(--warn);
+  animation: bot-led 0.3s steps(1) infinite;
+}
+
+.mascot__status {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 30px;
+  height: 10px;
+  background:
+    linear-gradient(90deg, var(--green-hi) 0 4px, transparent 4px 7px) 0 0 / 7px 100% repeat-x,
+    var(--ink);
+  border: 2px solid var(--ink);
+  transform: translateX(-50%);
+  animation: bot-meter 1.2s steps(4, jump-none) infinite;
+}
+
+.mascot__bubble {
+  position: absolute;
+  right: calc(100% - 40px);
+  top: -34px;
+  padding: 5px 8px;
   font-family: var(--font-pixel);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 11px;
   line-height: 1.1;
+  white-space: nowrap;
   color: var(--ink);
-  transform: rotate(-12deg);
-  text-align: center;
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
+  animation: bubble-pop 0.3s steps(3, jump-none) both;
+}
+.mascot__bubble::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: -9px;
+  width: 9px;
+  height: 9px;
+  background: var(--cream);
+  border-right: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  transform: skewX(-30deg);
+}
+
+@keyframes bot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes bot-wiggle {
+  0% {
+    transform: rotate(-2deg) translateY(-3px);
+  }
+  100% {
+    transform: rotate(2deg) translateY(-3px);
+  }
+}
+@keyframes bot-talk {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes bot-led {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.25;
+  }
+}
+/* an occasional hologram flicker */
+@keyframes bot-glow {
+  0%,
+  88%,
+  100% {
+    filter: drop-shadow(4px 0 0 rgba(0, 0, 0, 0.18));
+  }
+  90% {
+    filter: drop-shadow(0 0 3px var(--green-hi)) drop-shadow(4px 0 0 rgba(0, 0, 0, 0.18)) hue-rotate(40deg);
+  }
+  93% {
+    filter: drop-shadow(4px 0 0 rgba(0, 0, 0, 0.18)) brightness(1.3);
+  }
+}
+@keyframes bot-meter {
+  0% {
+    background-position:
+      -14px 0,
+      0 0;
+  }
+  100% {
+    background-position:
+      0 0,
+      0 0;
+  }
+}
+@keyframes bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- AYUSH_BOT.EXE chat window ---------- */
+.bot-slot {
+  position: absolute;
+  right: var(--pad-x);
+  bottom: 150px;
+  z-index: 40;
+  display: flex;
+  width: min(380px, calc(100% - var(--pad-x) * 2));
+  height: min(470px, calc(100% - 150px - var(--pad-t)));
+}
+.bot-slot.is-tall {
+  width: min(560px, calc(100% - var(--pad-x) * 2));
+  height: calc(100% - 150px - var(--pad-t));
+}
+.bot-slot > .win {
+  flex: 1;
+}
+.bot-win .win__content {
+  display: flex;
+  flex-direction: column;
+}
+.bot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.bot__log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.bot__msg {
+  max-width: 88%;
+  padding: 8px 10px;
+  font-size: 18px;
+  line-height: 1.15;
+  animation: rise 0.2s ease-out both;
+}
+.bot__msg p + p {
+  margin-top: 4px;
+}
+.bot__msg--bot {
+  align-self: flex-start;
+  color: var(--text);
+  background: var(--screen-2);
+  border: 2px solid var(--screen-4);
+  border-left: 4px solid var(--green);
+}
+.bot__msg--user {
+  align-self: flex-end;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+.bot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.bot__link {
+  padding: 3px 7px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--green-hi);
+  text-decoration: none;
+  background: transparent;
+  border: 2px solid var(--green-lo);
+  cursor: var(--cursor-pointer);
+}
+.bot__link:hover,
+.bot__link:focus-visible {
+  color: var(--ink);
+  background: var(--green-hi);
+  border-color: var(--green-hi);
+}
+.bot__typing {
+  display: flex;
+  gap: 5px;
+  padding: 12px;
+}
+.bot__typing span {
+  width: 7px;
+  height: 7px;
+  background: var(--green-hi);
+  animation: bot-dot 0.9s steps(1) infinite;
+}
+.bot__typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.bot__typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes bot-dot {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0.2;
+  }
+}
+.bot__chips {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: 2px solid var(--screen-3);
+}
+.bot__chips::-webkit-scrollbar {
+  display: none;
+}
+.bot__chip {
+  flex: none;
+  padding: 4px 8px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--text);
+  background: var(--screen-2);
+  border: 2px solid var(--screen-4);
+  cursor: var(--cursor-pointer);
+}
+.bot__chip:hover:not(:disabled),
+.bot__chip:focus-visible {
+  color: var(--ink);
+  background: var(--cream);
+  border-color: var(--ink);
+}
+.bot__chip:disabled {
+  opacity: 0.5;
+  cursor: var(--cursor-default);
+}
+.bot__form {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 12px;
+}
+.bot__caret {
+  color: var(--green);
+  font-size: 22px;
+}
+.bot__input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--text);
+  background: var(--ink);
+  border: 2px solid var(--screen-4);
+  caret-color: var(--green-hi);
+}
+.bot__input::placeholder {
+  color: var(--muted);
+}
+.bot__input:focus-visible {
+  outline: none;
+  border-color: var(--green);
+}
+.bot__send {
+  padding: 7px 12px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--green-hi);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: var(--cursor-pointer);
+}
+.bot__send:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.bot__send:disabled {
+  opacity: 0.5;
+  cursor: var(--cursor-default);
+}
+.bot__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bot__led {
+  width: 8px;
+  height: 8px;
+  background: var(--green);
+}
+.bot__led.is-busy {
+  background: var(--warn);
+  animation: bot-dot 0.6s steps(1) infinite;
+}
+.bot__note {
+  margin-left: auto;
 }
 
 /* ---------- main slot (window or desktop icons) ---------- */
@@ -565,33 +918,72 @@
   width: 100%;
 }
 
-/* desktop icons when the main window is closed / minimized */
+/* ---------- desktop shortcuts (always behind the windows) ---------- */
 .desk-icons {
-  flex: 1;
-  padding: 10px 4px;
-  animation: rise 0.3s ease-out both;
-}
-.desk-icons__hint {
-  display: inline-block;
-  margin-bottom: 18px;
-  padding: 4px 10px;
-  font-family: var(--font-pixel);
-  font-size: 12px;
-  color: var(--cream);
-  background: var(--ink);
+  grid-area: icons;
+  min-height: 0;
 }
 .desk-icons__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: 18px 10px;
-  max-width: 760px;
+  grid-auto-flow: column;
+  grid-auto-columns: 120px;
+  gap: 6px 4px;
+}
+/* Wide screens: icons are placed freely (left/top set in DesktopIcons.tsx)
+   anywhere on the desktop, underneath the windows. */
+@media (min-width: 901px) {
+  .desk-icons {
+    /* Out of the grid, so the whole desktop is its containing block. */
+    grid-area: auto;
+    position: absolute;
+    inset: var(--pad-t) var(--pad-x) var(--pad-b);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .desk-icons__grid.is-free {
+    display: block;
+    position: relative;
+    height: 100%;
+  }
+  .desk-icons__grid.is-free > li {
+    position: absolute;
+    width: 120px;
+    height: 96px;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .desk-icons__grid.is-free > li.is-dragging {
+    z-index: 3;
+    opacity: 0.8;
+  }
+  /* The docked window sits above the icons, like on a real desktop. */
+  .app-win {
+    z-index: 2;
+  }
+}
+/* Not tall enough for one column of seven: the default layout uses two columns. */
+@media (max-height: 860px) and (min-width: 901px) {
+  .desktop {
+    --icons-w: 244px;
+  }
+}
+body.is-icon-dragging,
+body.is-icon-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body.is-icon-dragging iframe {
+  pointer-events: none;
 }
 .desk-icon {
   display: grid;
   justify-items: center;
-  gap: 8px;
+  align-content: start;
+  gap: 6px;
   width: 100%;
-  padding: 8px 4px;
+  height: 100%;
+  padding: 6px 2px;
   color: var(--cream);
   --icon-accent: var(--green-hi);
 }
@@ -609,247 +1001,20 @@
   color: var(--cream);
   background: rgba(21, 26, 23, 0.55);
 }
-.desk-icon:hover .desk-icon__label,
+.desk-icon:hover .desk-icon__label {
+  background: var(--ink);
+}
+.desk-icon.is-selected .desk-icon__label,
 .desk-icon:focus-visible .desk-icon__label {
   background: var(--ink);
   outline: 2px dotted var(--cream);
 }
+.desk-icon.is-selected .desk-icon__img {
+  filter: drop-shadow(3px 3px 0 var(--ink)) brightness(0.85) sepia(0.4);
+}
 .desk-icon:active .desk-icon__img {
   transform: translate(2px, 2px);
   filter: drop-shadow(1px 1px 0 var(--ink));
-}
-
-/* =====================================================================
-   SIDE WINDOWS
-   ===================================================================== */
-.nav-win {
-  flex: none;
-}
-.nav {
-  display: grid;
-  gap: 4px;
-  padding: 12px 12px;
-}
-.nav__item {
-  position: relative;
-  display: grid;
-  grid-template-columns: 34px 14px 1fr;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
-  font-family: var(--font-pixel);
-  font-size: 16px;
-  letter-spacing: 0.03em;
-  color: var(--text);
-  text-decoration: none;
-  border: 2px solid transparent;
-  --icon-accent: var(--screen);
-  transition: transform 60ms steps(1);
-}
-.nav__icon {
-  color: var(--cream);
-  justify-self: center;
-}
-.nav__caret {
-  color: var(--cream);
-}
-.nav__item:hover {
-  border-color: var(--screen-4);
-  background: var(--screen-2);
-  transform: translateX(2px);
-}
-.nav__item:hover .nav__caret::before {
-  content: '>';
-  color: var(--green);
-}
-.nav__item:hover .nav__caret:not(:empty)::before {
-  content: none;
-}
-.nav__item:active {
-  transform: translate(3px, 1px);
-}
-.nav__item.is-active {
-  background: var(--green-lo);
-  border-color: var(--green-hi);
-  box-shadow:
-    inset 0 0 0 2px var(--green-lo),
-    inset 0 0 0 3px var(--green);
-  color: var(--cream-hi);
-  --icon-accent: var(--green-lo);
-}
-.nav__item.is-active .nav__icon {
-  color: var(--ink);
-}
-.nav__item:focus-visible {
-  outline-offset: -2px;
-}
-
-.sys-win {
-  flex: 1;
-  min-height: 0;
-}
-.sys-win .win__content {
-  overflow: auto;
-}
-.sys {
-  display: grid;
-  padding: 12px 16px 16px;
-  font-family: var(--font-pixel);
-  font-size: 13px;
-}
-.sys__row {
-  display: grid;
-  gap: 4px;
-  padding: 10px 0;
-  border-bottom: 2px solid var(--screen-3);
-}
-.sys__row:last-child {
-  border-bottom: 0;
-}
-.sys__row--status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-}
-.sys__row--status dt {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.sys__row--meta {
-  grid-template-columns: 90px 1fr;
-  align-items: center;
-  padding: 6px 0;
-  border-bottom: 0;
-}
-.sys dt {
-  color: var(--text-dim);
-}
-.sys dd {
-  color: var(--text);
-}
-.sys__pc {
-  color: var(--cream);
-  --icon-accent: var(--green);
-}
-.sys__ok {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--green) !important;
-}
-.sys__loc {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.sys__flag {
-  outline: 1px solid var(--ink);
-}
-.sys__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-}
-.sys__tags span::before {
-  content: '▪ ';
-  color: var(--green);
-}
-.sys__cpu {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 18px;
-}
-.sys__cpu span {
-  flex: 1;
-  max-width: 10px;
-  height: 100%;
-  background: var(--green-lo);
-  transform-origin: bottom;
-  animation: cpu 2.4s steps(4) infinite alternate;
-  animation-delay: calc(var(--i) * -0.37s);
-}
-@keyframes cpu {
-  0% {
-    transform: scaleY(0.2);
-  }
-  50% {
-    transform: scaleY(0.9);
-    background: var(--green);
-  }
-  100% {
-    transform: scaleY(0.45);
-  }
-}
-
-/* ---- compact chrome for the smaller desktop windows ---- */
-.txt-win {
-  min-width: 0;
-}
-:is(.txt-win, .desktop__side .win) .win__bar {
-  height: 34px;
-  gap: 6px;
-}
-:is(.txt-win, .desktop__side .win) .win__title {
-  font-size: 14px;
-  letter-spacing: 0;
-}
-:is(.txt-win, .desktop__side .win) .win-ctl {
-  gap: 2px;
-}
-:is(.txt-win, .desktop__side .win) .win-ctl__btn {
-  width: 24px;
-  height: 22px;
-}
-:is(.txt-win, .desktop__side .win) .win-ctl__btn svg {
-  width: 14px;
-  height: 14px;
-}
-.txt {
-  padding: 10px 16px;
-  font-size: 20px;
-  line-height: 1.15;
-  color: var(--ink);
-}
-.stack-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 4px;
-}
-.stack-list li:not(:last-child)::after {
-  content: '  •';
-  white-space: pre;
-  color: var(--green-lo);
-}
-.stack-list li {
-  white-space: nowrap;
-}
-.cycle {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 10px;
-}
-.cycle__arrow {
-  margin: 0 8px 0 4px;
-  color: var(--green-lo);
-}
-.cycle__word {
-  padding: 0 3px;
-  animation: cycle 4.5s steps(1) infinite;
-  animation-delay: calc(var(--i) * 1.5s - 4.5s);
-}
-@keyframes cycle {
-  0% {
-    background: var(--ink);
-    color: var(--cream);
-  }
-  33.33% {
-    background: transparent;
-    color: inherit;
-  }
 }
 
 /* =====================================================================
@@ -926,18 +1091,8 @@
    ===================================================================== */
 @media (max-height: 820px) and (min-width: 901px) {
   .desktop {
-    grid-template-rows: minmax(0, 1fr) 116px;
     padding-top: 14px;
     gap: 12px 16px;
-  }
-  .nav {
-    padding: 8px;
-  }
-  .nav__item {
-    padding: 6px 10px;
-  }
-  .sys__row--meta {
-    display: none;
   }
 }
 
@@ -946,38 +1101,21 @@
     display: none;
   }
   .desktop {
-    grid-template-columns: minmax(0, 1fr) 268px;
-    padding: 14px 16px 12px;
+    grid-template-columns: var(--icons-w) minmax(0, 1fr) 120px;
+    --pad-t: 14px;
+    --pad-x: 16px;
+    --pad-b: 12px;
     gap: 14px;
-  }
-  :is(.txt-win, .desktop__side .win) .win__grip:not(.win__grip--end),
-  .txt-win .win__grip--end {
-    display: none;
-  }
-  :is(.txt-win, .desktop__side .win) .win__title {
-    font-size: 12px;
-  }
-  :is(.txt-win, .desktop__side .win) .win-ctl__btn {
-    width: 22px;
-    height: 20px;
-  }
-  .txt {
-    padding: 8px 12px;
-    font-size: 18px;
-  }
-  .nav__item {
-    font-size: 14px;
-    grid-template-columns: 30px 12px 1fr;
-    padding: 8px;
   }
   .mascot__sprite {
     width: 104px;
   }
-  .mascot__quote {
-    font-size: 11px;
+  .bot-slot {
+    bottom: 124px;
+    height: min(470px, calc(100% - 124px - var(--pad-t)));
   }
-  .desktop__side {
-    padding-bottom: 104px;
+  .bot-slot.is-tall {
+    height: calc(100% - 124px - var(--pad-t));
   }
 }
 
@@ -1039,77 +1177,25 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     grid-template-areas:
-      'nav'
+      'icons'
       'main'
-      'files'
-      'system'
       'mascot';
     gap: 14px;
     padding: 12px 12px 18px;
     overflow: visible;
-  }
-  .desktop.no-files {
-    grid-template-areas:
-      'nav'
-      'main'
-      'system'
-      'mascot';
-  }
-  .desktop__side {
-    display: contents;
-  }
-  .nav-win {
-    grid-area: nav;
-  }
-  .sys-win {
-    grid-area: system;
   }
   .desktop__main {
     height: calc(100dvh - var(--bar-h) - var(--task-h) - 150px);
     min-height: 440px;
   }
 
-  .nav {
-    display: flex;
-    gap: 6px;
-    padding: 8px;
+  .desk-icons__grid {
+    grid-template-rows: none;
     overflow-x: auto;
-    scroll-snap-type: x proximity;
     scrollbar-width: none;
   }
-  .nav::-webkit-scrollbar {
-    display: none;
-  }
-  .nav li {
-    flex: none;
-    scroll-snap-align: start;
-  }
-  .nav__item {
-    grid-template-columns: auto auto;
-    gap: 8px;
-    padding: 8px 10px;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-  .nav__caret {
-    display: none;
-  }
-  .nav__item:hover {
-    transform: none;
-  }
-
-  .desktop__files {
-    display: flex;
-    gap: 14px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 2px 8px 10px 2px;
-    margin-right: -12px;
-  }
-  .desktop__files > .win {
-    flex: 0 0 min(82%, 340px);
-    scroll-snap-align: start;
-    animation: none;
+  .desk-icon__img {
+    height: 48px;
   }
 
   .mascot {
@@ -1120,8 +1206,18 @@
   .mascot__sprite {
     width: 116px;
   }
-  .mascot__quote {
-    font-size: 12px;
+  .mascot__bubble {
+    right: calc(100% - 30px);
+  }
+  .bot-slot,
+  .bot-slot.is-tall {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(var(--task-h) + 8px);
+    z-index: 60;
+    width: auto;
+    height: min(72dvh, 560px);
   }
 
   .main-slot.is-max {

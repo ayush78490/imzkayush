@@ -390,6 +390,17 @@ export const ICONS = {
     '..##.#...##..',
     '...##....#...',
   ],
+  terminal: [
+    '#############',
+    '#...........#',
+    '#.#.........#',
+    '#..#........#',
+    '#...#.......#',
+    '#..#........#',
+    '#.#...####..#',
+    '#...........#',
+    '#############',
+  ],
 } satisfies Record<string, SpriteRows>;
 
 export type IconName = keyof typeof ICONS;
@@ -431,3 +442,29 @@ export const CURSOR_HAND: SpriteRows = [
   '....kwwwwwwwk..',
   '....kkkkkkkkk..',
 ];
+
+/**
+ * Hammer cursor, drawn upright: steel head on top (striking face on the left),
+ * wooden handle below. PixelCursor rotates it into the resting and swing poses.
+ * k ink · w face shine · h/g/d steel light/mid/dark · b wood · r grip
+ */
+export const CURSOR_HAMMER: SpriteRows = [
+  '.kkkkkkkkkkk.',
+  'kwhhhhhhhhhgk',
+  'kwhgggggggggk',
+  'kwggggggggggk',
+  'kwgdddddddddk',
+  '.kkkkkbbkkkk.',
+  '.....kbbk....',
+  '.....kbbk....',
+  '.....kbbk....',
+  '.....kbbk....',
+  '.....krrk....',
+  '.....krrk....',
+  '.....krrk....',
+  '.....krrk....',
+  '.....krrk....',
+  '.....kkkk....',
+];
+/** Where the hammer strikes, in sprite pixels (middle of the left face). */
+export const CURSOR_HAMMER_FACE = [0.5, 2.5] as const;

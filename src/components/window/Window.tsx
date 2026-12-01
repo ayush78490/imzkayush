@@ -1,5 +1,6 @@
 import { forwardRef, useId } from 'react';
 import { useOS, type WindowId } from '../../state/os';
+import { RESIZE_DIRS, type ResizeDir } from './useFloatingWindow';
 import { WindowHeader } from './WindowHeader';
 
 export interface WindowProps {
@@ -21,6 +22,10 @@ export interface WindowProps {
   name?: string;
   style?: React.CSSProperties;
   as?: 'section' | 'aside' | 'nav' | 'main';
+  /** Makes the title bar a drag handle. */
+  onBarPointerDown?: (e: React.PointerEvent) => void;
+  /** Adds resize handles on every edge and corner. */
+  onResizePointerDown?: (e: React.PointerEvent, dir: ResizeDir) => void;
 }
 
 export const Window = forwardRef<HTMLElement, WindowProps>(function Window(
@@ -41,6 +46,8 @@ export const Window = forwardRef<HTMLElement, WindowProps>(function Window(
     name,
     style,
     as: Tag = 'section',
+    onBarPointerDown,
+    onResizePointerDown,
   },
   ref,
 ) {
@@ -78,6 +85,7 @@ export const Window = forwardRef<HTMLElement, WindowProps>(function Window(
         onMaximize={onMaximize}
         onMinimize={onMinimize}
         onDoubleClick={onMaximize}
+        onPointerDown={maximized ? undefined : onBarPointerDown}
       />
       <div className="win__body" hidden={shaded}>
         <div className={['win__content', scroll && 'win__scroll', bodyClassName].filter(Boolean).join(' ')}>
@@ -85,6 +93,17 @@ export const Window = forwardRef<HTMLElement, WindowProps>(function Window(
         </div>
       </div>
       {statusBar && !shaded && <div className="win__status">{statusBar}</div>}
+      {onResizePointerDown &&
+        !maximized &&
+        !shaded &&
+        RESIZE_DIRS.map((dir) => (
+          <span
+            key={dir}
+            className={`win__resize win__resize--${dir}`}
+            aria-hidden="true"
+            onPointerDown={(e) => onResizePointerDown(e, dir)}
+          />
+        ))}
     </Tag>
   );
 });

@@ -1,18 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { NAV_ITEMS } from '../../apps/registry';
 import { OS_NAME, OS_VERSION } from '../../data/portfolio';
-import { useOS, type SideWindowId } from '../../state/os';
+import { useOS } from '../../state/os';
 import { navigate } from '../../state/router';
 import { PixelIcon } from '../pixel/PixelIcon';
+import { ARRANGE_ICONS_EVENT } from '../windows/DesktopIcons';
 import type { IconName } from '../pixel/icons';
-
-const SIDE_NAMES: Record<SideWindowId, string> = {
-  nav: 'NAVIGATION.EXE',
-  system: 'SYSTEM.EXE',
-  thanks: 'THANK_YOU.TXT',
-  stack: 'STACK.TXT',
-  currently: 'CURRENTLY.TXT',
-};
 
 interface Item {
   key: string;
@@ -22,7 +15,7 @@ interface Item {
 }
 
 export function StartMenu() {
-  const { state, setStart, setMain, openSide, setSound, setPower } = useOS();
+  const { state, setStart, setMain, setSound, setPower } = useOS();
   const ref = useRef<HTMLDivElement>(null);
   const open = state.startOpen;
 
@@ -40,15 +33,9 @@ export function StartMenu() {
     { key: 'home', label: 'WELCOME.EXE', icon: 'computer', run: () => launch('/') },
     ...NAV_ITEMS.map((n) => ({ key: n.app, label: n.exe, icon: n.icon, run: () => launch(n.path) })),
   ];
-  const closed = (Object.keys(state.side) as SideWindowId[]).filter((id) => state.side[id].closed);
-  const windows: Item[] = closed.map((id) => ({
-    key: `reopen-${id}`,
-    label: `REOPEN ${SIDE_NAMES[id]}`,
-    icon: 'file',
-    run: () => openSide(id),
-  }));
   const system: Item[] = [
     { key: 'sound', label: `SOUND: ${state.sound ? 'ON' : 'OFF'}`, icon: state.sound ? 'speaker' : 'speakerOff', run: () => setSound(!state.sound) },
+    { key: 'arrange', label: 'ARRANGE ICONS', icon: 'grid', run: () => window.dispatchEvent(new Event(ARRANGE_ICONS_EVENT)) },
     { key: 'off', label: 'SHUT DOWN...', icon: 'power', run: () => setPower('off') },
   ];
 
@@ -114,12 +101,6 @@ export function StartMenu() {
       <div className="start__items">
         <p className="start__group">PROGRAMS</p>
         {renderItems(apps)}
-        {windows.length > 0 && (
-          <>
-            <p className="start__group">WINDOWS</p>
-            {renderItems(windows)}
-          </>
-        )}
         <p className="start__group">SYSTEM</p>
         {renderItems(system)}
       </div>

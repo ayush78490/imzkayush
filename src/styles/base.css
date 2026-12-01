@@ -28,7 +28,18 @@ body {
 }
 
 #root {
+  /* flow-root stops the .os margin collapsing through to <body>,
+     which made the page 2 x bezel taller than the viewport. */
+  display: flow-root;
   min-height: 100%;
+}
+
+/* On wide screens the OS is a fixed screen: the page itself never scrolls. */
+@media (min-width: 901px) {
+  html,
+  body {
+    overflow: hidden;
+  }
 }
 
 h1,
@@ -105,6 +116,11 @@ code {
 }
 .has-pixel-cursor :is(button:disabled) {
   cursor: not-allowed;
+}
+/* hammer swing pose, shown for a moment on every click (src/effects/hammer.ts) */
+.has-pixel-cursor.is-hammering,
+.has-pixel-cursor.is-hammering * {
+  cursor: var(--cursor-hammer-hit) !important;
 }
 
 /* ---------- focus ---------- */

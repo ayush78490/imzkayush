@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { PixelSprite } from '../pixel/PixelSprite';
-import { AVATAR, AVATAR_PALETTE, CLOUD_A, CLOUD_B, CLOUD_PALETTE } from './sprites';
+import { CLOUD_A, CLOUD_B, CLOUD_PALETTE } from './sprites';
 
 const CLOUDS = [
   { s: CLOUD_A, x: '-2%', y: '14%', px: 5, d: 0 },
@@ -26,27 +26,6 @@ export const Clouds = memo(function Clouds() {
           style={{ left: c.x, top: c.y }}
         />
       ))}
-    </div>
-  );
-});
-
-/** Mascot in the bottom-right corner of the desktop. */
-export const Mascot = memo(function Mascot() {
-  return (
-    <div className="mascot" aria-hidden="true">
-      <p className="mascot__quote">
-        GOOD
-        <br />
-        PEOPLE
-        <br />
-        BUILD
-        <br />
-        GREAT
-        <br />
-        THINGS
-        <br />—
-      </p>
-      <PixelSprite rows={AVATAR} palette={AVATAR_PALETTE} className="mascot__sprite" />
     </div>
   );
 });

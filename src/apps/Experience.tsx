@@ -20,17 +20,21 @@ export default function Experience() {
                 {x.location && <span>{x.location}</span>}
               </p>
               <p className="log__desc">{x.description}</p>
-              <ul className="tree">
-                {x.highlights.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
-              <p className="log__tech">
-                <span className="k">TECH:</span>
-                {x.tech.map((t) => (
-                  <Tag key={t}>{t}</Tag>
-                ))}
-              </p>
+              {x.highlights.length > 0 && (
+                <ul className="tree">
+                  {x.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              )}
+              {x.tech.length > 0 && (
+                <p className="log__tech">
+                  <span className="k">TECH:</span>
+                  {x.tech.map((t) => (
+                    <Tag key={t}>{t}</Tag>
+                  ))}
+                </p>
+              )}
             </div>
           </li>
         ))}

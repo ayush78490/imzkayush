@@ -95,6 +95,15 @@ export const education: EducationEntry[] = [
 
 export const experience: ExperienceEntry[] = [
   {
+    id: 'cu-digital-marketing',
+    role: 'Full-Stack Developer',
+    company: 'Chandigarh University · Digital Marketing',
+    period: 'Nov 2026 — Present',
+    description: 'Building and maintaining web applications for the Digital Marketing department at Chandigarh University.',
+    highlights: [], // TODO: add what you've built or shipped here
+    tech: [], // TODO: add the stack you use here, e.g. 'Next.js', 'Node.js'
+  },
+  {
     id: 'freelance',
     role: 'Full-Stack Developer',
     company: 'Freelance', // TODO: replace
@@ -158,7 +167,10 @@ export const projects: Project[] = [
       'On-device Daily Mix and recommendations',
       'Background playback with notification and lock-screen controls',
     ],
-    screens: [{ caption: 'Home' }, { caption: 'Now playing' }],
+    screens: [
+      { src: '/projects/sukoon-1.jpg', caption: 'Landing' },
+      { src: '/projects/sukoon-2.jpg', caption: 'Home, now playing & queue' },
+    ],
     demoUrl: 'https://sukoonmusic.vercel.app/',
     sourceUrl: 'https://github.com/ayush78490/sukoon_music',
     embeddable: true,
@@ -183,7 +195,10 @@ export const projects: Project[] = [
       'In-game voice chat with push-to-talk and per-player mute',
       'Signed join tickets, per-user rate limits and RLS on every table',
     ],
-    screens: [{ caption: 'Main menu' }, { caption: 'Online lobby' }],
+    screens: [
+      { src: '/projects/fartonline-1.jpg', caption: 'Landing' },
+      { src: '/projects/fartonline-2.jpg', caption: 'Pick your platform' },
+    ],
     demoUrl: 'https://fartonline.vercel.app/',
     sourceUrl: 'https://github.com/ayush78490/fart_online',
     embeddable: true,
@@ -208,7 +223,10 @@ export const projects: Project[] = [
       'Custom top bar with CPU, memory, volume and battery modules',
       'App launcher, wallpaper picker and Lua scripting',
     ],
-    screens: [{ caption: 'Tiled desktop' }, { caption: 'Settings app' }],
+    screens: [
+      { src: '/projects/deadbeef-1.jpg', caption: 'Landing' },
+      { src: '/projects/deadbeef-2.jpg', caption: 'Features' },
+    ],
     demoUrl: 'https://deadbeef-inky.vercel.app/',
     sourceUrl: 'https://github.com/ayush78490/deadbeef_windows_tiling_manager',
     embeddable: true,
@@ -233,7 +251,10 @@ export const projects: Project[] = [
       'Event galleries with editorial layouts',
       'Search across talent and collections',
     ],
-    screens: [{ caption: 'Landing' }, { caption: 'Event galleries' }],
+    screens: [
+      { src: '/projects/pixgallery-1.jpg', caption: 'Landing' },
+      { src: '/projects/pixgallery-2.jpg', caption: 'Featured photographers' },
+    ],
     demoUrl: 'https://pix-gallery.vercel.app/',
     sourceUrl: 'https://github.com/ayush78490/PIX-GALLERY',
     embeddable: true,
@@ -258,7 +279,10 @@ export const projects: Project[] = [
       'Prize pools and reward tracking',
       'Player leaderboards across events',
     ],
-    screens: [{ caption: 'Tournament board' }, { caption: 'Leaderboard' }],
+    screens: [
+      { src: '/projects/gamerarena-1.jpg', caption: 'Landing' },
+      { src: '/projects/gamerarena-2.jpg', caption: 'Open tournaments' },
+    ],
     demoUrl: 'https://www.gamerarena.fun/',
     // sourceUrl: add the repo here if you make it public
     embeddable: true,
@@ -308,7 +332,10 @@ export const projects: Project[] = [
       'Zero network permission, nothing leaves the phone',
       'Open source, APK distributed from the site',
     ],
-    screens: [{ caption: 'Landing' }, { caption: 'Overlay counter' }],
+    screens: [
+      { src: '/projects/brainrot-1.jpg', caption: 'Landing' },
+      { src: '/projects/brainrot-2.jpg', caption: 'The rot scale' },
+    ],
     demoUrl: 'https://brain-rot-drab.vercel.app/',
     sourceUrl: 'https://github.com/ayush78490/brainRot',
     embeddable: true,
@@ -333,7 +360,10 @@ export const projects: Project[] = [
       'Community feed of maker projects',
       'Build contests and shared designs',
     ],
-    screens: [{ caption: 'Prompt canvas' }, { caption: 'Community builds' }],
+    screens: [
+      { src: '/projects/makerspace-1.jpg', caption: 'Prompt canvas' },
+      { src: '/projects/makerspace-2.jpg', caption: 'Community builds' },
+    ],
     demoUrl: 'https://www.makersspaces.online/',
     // sourceUrl: add the repo here if you make it public
     embeddable: true,

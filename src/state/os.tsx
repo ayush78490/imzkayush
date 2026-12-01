@@ -6,8 +6,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { playSound, setSoundEnabled, type SoundName } from './sound';
 
-export type SideWindowId = 'nav' | 'system' | 'thanks' | 'stack' | 'currently';
-export type WindowId = 'main' | SideWindowId;
+export type WindowId = 'main';
 
 export type MainState = 'open' | 'minimized' | 'closed';
 export type Power = 'boot' | 'on' | 'off';
@@ -21,7 +20,6 @@ export interface Toast {
 interface OSState {
   main: MainState;
   maximized: boolean;
-  side: Record<SideWindowId, { closed: boolean; shaded: boolean }>;
   active: WindowId;
   sound: boolean;
   startOpen: boolean;
@@ -33,16 +31,11 @@ type Action =
   | { type: 'main'; state: MainState }
   | { type: 'maximize'; value?: boolean }
   | { type: 'focus'; id: WindowId }
-  | { type: 'shade'; id: SideWindowId }
-  | { type: 'closeSide'; id: SideWindowId }
-  | { type: 'openSide'; id: SideWindowId }
   | { type: 'sound'; value: boolean }
   | { type: 'start'; value: boolean }
   | { type: 'power'; value: Power }
   | { type: 'toast'; toast: Toast }
   | { type: 'dismiss'; id: number };
-
-const SIDE_IDS: SideWindowId[] = ['nav', 'system', 'thanks', 'stack', 'currently'];
 
 function reducer(s: OSState, a: Action): OSState {
   switch (a.type) {
@@ -56,13 +49,8 @@ function reducer(s: OSState, a: Action): OSState {
     case 'maximize':
       return { ...s, maximized: a.value ?? !s.maximized, main: 'open', active: 'main' };
     case 'focus':
-      return s.active === a.id ? s : { ...s, active: a.id };
-    case 'shade':
-      return { ...s, side: { ...s.side, [a.id]: { ...s.side[a.id], shaded: !s.side[a.id].shaded } } };
-    case 'closeSide':
-      return { ...s, side: { ...s.side, [a.id]: { closed: true, shaded: false } } };
-    case 'openSide':
-      return { ...s, side: { ...s.side, [a.id]: { closed: false, shaded: false } }, active: a.id };
+      // Only the main window exists, so it is always the active one.
+      return s;
     case 'sound':
       return { ...s, sound: a.value };
     case 'start':
@@ -90,7 +78,6 @@ function initialState(): OSState {
   return {
     main: 'open',
     maximized: false,
-    side: Object.fromEntries(SIDE_IDS.map((id) => [id, { closed: false, shaded: false }])) as OSState['side'],
     active: 'main',
     sound: false,
     startOpen: false,
@@ -104,9 +91,6 @@ interface OSApi {
   setMain: (s: MainState) => void;
   toggleMaximize: (value?: boolean) => void;
   focus: (id: WindowId) => void;
-  shade: (id: SideWindowId) => void;
-  closeSide: (id: SideWindowId) => void;
-  openSide: (id: SideWindowId) => void;
   setSound: (on: boolean) => void;
   setStart: (open: boolean) => void;
   setPower: (p: Power) => void;
@@ -146,18 +130,6 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
         dispatch({ type: 'maximize', value });
       },
       focus: (id) => dispatch({ type: 'focus', id }),
-      shade: (id) => {
-        playSound('click');
-        dispatch({ type: 'shade', id });
-      },
-      closeSide: (id) => {
-        playSound('close');
-        dispatch({ type: 'closeSide', id });
-      },
-      openSide: (id) => {
-        playSound('open');
-        dispatch({ type: 'openSide', id });
-      },
       setSound,
       setStart: (open) => dispatch({ type: 'start', value: open }),
       setPower: (p) => dispatch({ type: 'power', value: p }),

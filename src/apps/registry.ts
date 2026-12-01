@@ -3,7 +3,7 @@ import type { IconName } from '../components/pixel/icons';
 import type { Route } from '../state/router';
 
 export interface NavItem {
-  app: 'about' | 'education' | 'experience' | 'projects' | 'contact';
+  app: 'about' | 'education' | 'experience' | 'projects' | 'contact' | 'terminal';
   label: string;
   exe: string;
   icon: IconName;
@@ -17,6 +17,7 @@ export const NAV_ITEMS: NavItem[] = [
   { app: 'experience', label: 'EXPERIENCE', exe: 'EXPERIENCE.EXE', icon: 'experience', path: '/experience', hint: 'Work history' },
   { app: 'projects', label: 'PROJECTS', exe: 'PROJECTS.EXE', icon: 'folder', path: '/projects', hint: 'Things I have built' },
   { app: 'contact', label: 'CONTACT', exe: 'CONTACT.EXE', icon: 'mail', path: '/contact', hint: 'Send a message' },
+  { app: 'terminal', label: 'TERMINAL', exe: 'TERMINAL.EXE', icon: 'terminal', path: '/terminal', hint: 'A real shell, powered by ttyd' },
 ];
 
 export function findProject(slug: string) {
@@ -35,6 +36,7 @@ export function navAppFor(route: Route): NavItem['app'] | null {
     case 'experience':
     case 'projects':
     case 'contact':
+    case 'terminal':
       return route.app;
     default:
       return null;

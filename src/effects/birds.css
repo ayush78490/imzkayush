@@ -1,0 +1,74 @@
+/* =====================================================================
+   BIRDS (loaded with src/effects/birds.ts)
+   ===================================================================== */
+.birds {
+  position: fixed;
+  inset: 0;
+  z-index: 8980; /* over the windows, under the CRT scanlines and broken glass */
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.os-screensaver .birds {
+  display: none;
+}
+
+.bird {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  cursor: var(--cursor-pointer);
+  touch-action: manipulation;
+  will-change: transform;
+}
+.bird.is-dead {
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+.bird.is-dead.is-fading {
+  opacity: 0;
+}
+.bird__sprite {
+  width: var(--w);
+  height: var(--h);
+  background: var(--sheet) 0 0 / calc(var(--w) * 2) 100% no-repeat;
+  image-rendering: pixelated;
+  animation: bird-flap 0.32s steps(2) infinite;
+}
+.bird.is-dead .bird__sprite {
+  animation: none;
+  background: var(--dead) 0 0 / 100% 100% no-repeat;
+}
+@keyframes bird-flap {
+  to {
+    background-position: calc(var(--w) * -2) 0;
+  }
+}
+
+.bird-feather {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 4px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px rgba(239, 231, 204, 0.6);
+}
+.bird-feather.is-light {
+  background: var(--cream);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.bird-pop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--warn);
+  text-shadow:
+    2px 2px 0 var(--ink),
+    -1px -1px 0 var(--ink);
+  white-space: nowrap;
+}

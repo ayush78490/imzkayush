@@ -9,6 +9,9 @@ import './styles/window.css';
 import './styles/shell.css';
 import './styles/apps.css';
 import { App } from './App';
+import { installHammer } from './effects/hammer';
+
+installHammer();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

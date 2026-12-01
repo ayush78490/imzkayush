@@ -968,3 +968,97 @@
   background: var(--danger);
   color: var(--screen);
 }
+
+/* ---------- TERMINAL.EXE setup guide (visitor's own ttyd) ---------- */
+.term-setup-wrap {
+  place-content: start stretch;
+}
+.term-setup {
+  width: min(680px, 100%);
+  margin: 0 auto;
+}
+.term-setup .berr__bar::before {
+  content: '▸ ';
+  color: var(--green-lo);
+}
+.term-setup .berr__body .prompt,
+.term-setup .berr__body .prompt__caret {
+  color: var(--green-hi);
+}
+.term-setup .muted b {
+  color: var(--text);
+}
+.term-setup__tabs {
+  display: flex;
+  gap: 6px;
+  margin: 14px 0 10px;
+}
+.term-setup__tab {
+  padding: 4px 10px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--screen-2);
+  border: 2px solid var(--screen-4);
+  cursor: var(--cursor-pointer);
+}
+.term-setup__tab:hover {
+  color: var(--text);
+}
+.term-setup__tab.is-active {
+  color: var(--ink);
+  background: var(--green-hi);
+  border-color: var(--green-hi);
+}
+.term-setup__steps {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding-left: 1.4em;
+  font-size: 18px;
+}
+.term-setup__steps li::marker {
+  color: var(--green);
+}
+.term-setup__steps li > span {
+  display: block;
+}
+.term-setup__cmd {
+  display: flex;
+  align-items: stretch;
+  margin-top: 6px;
+  border: 2px solid var(--screen-4);
+  background: var(--ink);
+}
+.term-setup__cmd code {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--green-hi);
+  overflow-x: auto;
+  white-space: nowrap;
+  user-select: all;
+}
+.term-setup__copy {
+  flex: none;
+  padding: 0 12px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 0;
+  border-left: 2px solid var(--screen-4);
+  cursor: var(--cursor-pointer);
+}
+.term-setup__copy:hover,
+.term-setup__copy:focus-visible {
+  background: var(--green-hi);
+}
+.term-setup__note {
+  display: block;
+  margin: 6px 0 12px;
+  font-size: 16px;
+  color: var(--muted);
+}

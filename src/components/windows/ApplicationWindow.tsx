@@ -2,12 +2,12 @@ import { createContext, lazy, Suspense, useContext, useEffect, useLayoutEffect, 
 import { dosPath, exeFor } from '../../apps/registry';
 import { Home } from '../../apps/Home';
 import { OS_NAME } from '../../data/portfolio';
-import { useReducedMotion } from '../../state/hooks';
+import { useMediaQuery, useReducedMotion } from '../../state/hooks';
 import { useOS } from '../../state/os';
 import { navigate, routeToPath, useRoute, type Route } from '../../state/router';
 import { LoadingBar } from '../ui/Terminal';
+import { useFloatingWindow } from '../window/useFloatingWindow';
 import { Window } from '../window/Window';
-import { DesktopIcons } from './DesktopIcons';
 
 // Every app except WELCOME is split into its own chunk and loaded on first open.
 const About = lazy(() => import('../../apps/About'));
@@ -18,6 +18,7 @@ const ProjectViewer = lazy(() => import('../../apps/ProjectViewer'));
 const BrowserWindow = lazy(() => import('../../apps/BrowserWindow'));
 const SourceViewer = lazy(() => import('../../apps/SourceViewer'));
 const Contact = lazy(() => import('../../apps/Contact'));
+const TerminalApp = lazy(() => import('../../apps/TerminalApp'));
 const NotFound = lazy(() => import('../../apps/NotFound'));
 
 /* Apps can override the window title (e.g. BROWSER.EXE -> BROWSER_ERROR.EXE). */
@@ -50,6 +51,8 @@ function renderApp(route: Route) {
       return <SourceViewer slug={route.slug} />;
     case 'contact':
       return <Contact />;
+    case 'terminal':
+      return <TerminalApp />;
     case 'notfound':
       return <NotFound path={route.path} />;
   }
@@ -74,6 +77,10 @@ export function ApplicationWindow() {
   const [switching, setSwitching] = useState(false);
   const [announce, setAnnounce] = useState('');
   const firstPath = useRef(path);
+  const winRef = useRef<HTMLElement>(null);
+  // On phones the window is part of the page flow, so it stays docked.
+  const wide = useMediaQuery('(min-width: 901px)');
+  const frame = useFloatingWindow(winRef, wide);
 
   const exe = titleOverride ?? exeFor(route);
 
@@ -124,14 +131,19 @@ export function ApplicationWindow() {
 
   return (
     <div className={`main-slot${state.maximized ? ' is-max' : ''}`}>
-      {!visible && <DesktopIcons />}
       {visible && (
         <Window
+          ref={winRef}
           id="main"
           as="main"
           title={`/${exe}`}
           name={exe}
-          className={['app-win', leaving && `is-leaving is-leaving--${leaving}`].filter(Boolean).join(' ')}
+          className={['app-win', frame.floating && !state.maximized && 'is-floating', leaving && `is-leaving is-leaving--${leaving}`]
+            .filter(Boolean)
+            .join(' ')}
+          style={state.maximized ? undefined : frame.style}
+          onBarPointerDown={wide ? frame.onBarPointerDown : undefined}
+          onResizePointerDown={wide ? frame.onResizePointerDown : undefined}
           maximized={state.maximized}
           scroll={false}
           onClose={onClose}

@@ -1,19 +1,53 @@
-import { stackTxt, textFiles } from '../data/portfolio';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { useMediaQuery, useReducedMotion } from '../state/hooks';
 import { useOS } from '../state/os';
-import { Clouds, Mascot } from './art/Backdrop';
+import { Clouds } from './art/Backdrop';
+import { ChatBot } from './bot/ChatBot';
 import { BootScreen, ShutdownScreen, Toasts } from './shell/PowerScreens';
 import { StartMenu } from './shell/StartMenu';
 import { Taskbar } from './shell/Taskbar';
 import { TopBar } from './shell/TopBar';
-import { Cursor } from './ui/Terminal';
 import { ApplicationWindow } from './windows/ApplicationWindow';
-import { NavigationWindow } from './windows/NavigationWindow';
-import { SystemWindow } from './windows/SystemWindow';
-import { TextFile } from './windows/TextFile';
+import { DesktopIcons } from './windows/DesktopIcons';
+
+// The desktop game is its own chunk, fetched only once the page is idle.
+const DesktopGame = lazy(() => import('./game/DesktopGame'));
+
+/** True once the browser has had a quiet moment after the first paint. */
+function useAfterIdle(): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    // Safari has no requestIdleCallback; a short delay does the same job there.
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => setReady(true), { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(() => setReady(true), 1500);
+    return () => clearTimeout(t);
+  }, []);
+  return ready;
+}
 
 export function Desktop() {
   const { state } = useOS();
-  const anyFileOpen = !state.side.thanks.closed || !state.side.stack.closed || !state.side.currently.closed;
+  // Phones get no game: their desktop scrolls as a page and has no idle "screen".
+  const wide = useMediaQuery('(min-width: 901px)');
+  const idleReady = useAfterIdle();
+  const reduced = useReducedMotion();
+
+  // Birds fly over the desktop once the page has settled (not on phones or with reduced motion).
+  useEffect(() => {
+    if (!wide || !idleReady || reduced || state.power !== 'on') return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void import('../effects/birds').then((m) => {
+      if (!cancelled) stop = m.startBirds();
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [wide, idleReady, reduced, state.power]);
 
   return (
     <div className={`os power-${state.power}`}>
@@ -22,56 +56,19 @@ export function Desktop() {
       </a>
       <TopBar />
 
-      <div className={`desktop${anyFileOpen ? '' : ' no-files'}`}>
+      <div className="desktop">
         <Clouds />
+        {wide && idleReady && (
+          <Suspense fallback={null}>
+            <DesktopGame />
+          </Suspense>
+        )}
+        <DesktopIcons />
         <div className="desktop__main" id="main-window" tabIndex={-1}>
           <ApplicationWindow />
         </div>
 
-        <div className="desktop__side">
-          <NavigationWindow />
-          <SystemWindow />
-        </div>
-
-        {anyFileOpen && (
-          <div className="desktop__files" aria-label="Desktop notes">
-            <TextFile id="thanks" title="/THANK_YOU.TXT" opensIn="/contact">
-              {textFiles.thankYou.map((l, i) => (
-                <p key={l}>
-                  {l}
-                  {i === textFiles.thankYou.length - 1 && <Cursor className="cursor--ink" />}
-                </p>
-              ))}
-            </TextFile>
-            <TextFile id="stack" title="/STACK.TXT" opensIn="/about">
-              <ul className="stack-list">
-                {stackTxt.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            </TextFile>
-            <TextFile id="currently" title="/CURRENTLY.TXT" opensIn="/experience">
-              <p className="cycle">
-                {textFiles.currently.cycle.map((c, i) => (
-                  <span key={c} className="cycle__step" style={{ '--i': i } as React.CSSProperties}>
-                    {i > 0 && (
-                      <span className="cycle__arrow" aria-hidden="true">
-                        &gt;
-                      </span>
-                    )}
-                    <span className="cycle__word">{c}</span>
-                  </span>
-                ))}
-              </p>
-              <p>
-                {textFiles.currently.tagline}
-                <Cursor className="cursor--ink" />
-              </p>
-            </TextFile>
-          </div>
-        )}
-
-        <Mascot />
+        <ChatBot />
       </div>
 
       <Taskbar />

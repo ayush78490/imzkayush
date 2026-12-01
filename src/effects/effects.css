@@ -1,0 +1,118 @@
+/* =====================================================================
+   HAMMER EFFECTS (loaded with src/effects/breakage.ts)
+   ===================================================================== */
+
+/* ---------- cracked glass: above everything, including the CRT layer ---------- */
+.fx-cracks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9100;
+  pointer-events: none;
+}
+.fx-crack {
+  transition: opacity 0.9s ease;
+}
+.fx-crack.is-fading {
+  opacity: 0;
+}
+.fx-crack__shadow path,
+.fx-crack__light path,
+.fx-crack__fine {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.fx-crack__shadow path {
+  stroke: rgba(0, 0, 0, 0.55);
+  stroke-width: 2.6;
+}
+.fx-crack__light path {
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.2;
+}
+.fx-crack__fine {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 0.8;
+}
+.fx-crack__impact {
+  fill: rgba(255, 255, 255, 0.3);
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1;
+}
+.fx-crack__flash {
+  fill: #fff;
+  opacity: 0;
+}
+
+/* the crack races out from the impact, then the web and shards appear */
+.fx-crack.is-new .fx-crack__shadow path,
+.fx-crack.is-new .fx-crack__light path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: fx-draw 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+.fx-crack.is-new .fx-crack__fine,
+.fx-crack.is-new .fx-crack__impact {
+  opacity: 0;
+  animation: fx-appear 0.2s 0.18s forwards;
+}
+.fx-crack.is-new .fx-crack__flash {
+  animation: fx-flash 0.22s ease-out;
+}
+@keyframes fx-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fx-appear {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fx-flash {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* the whole monitor jolts from the blow */
+.fx-shake {
+  animation: fx-shake 0.34s steps(6) both;
+}
+@keyframes fx-shake {
+  20% {
+    transform: translate(-6px, 3px);
+  }
+  40% {
+    transform: translate(5px, -4px);
+  }
+  60% {
+    transform: translate(-3px, 2px);
+  }
+  80% {
+    transform: translate(2px, -1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---------- broken pixels: under the CRT scanlines, over the apps ---------- */
+.fx-pixels {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8990;
+  pointer-events: none;
+  image-rendering: pixelated;
+  transition: opacity 1s ease;
+}
+.fx-pixels.is-fading {
+  opacity: 0;
+}

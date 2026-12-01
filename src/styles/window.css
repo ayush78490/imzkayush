@@ -517,3 +517,106 @@ h1.prompt {
 .px-icon {
   flex: none;
 }
+
+/* ---- drag + resize (main window, wide screens only) ---- */
+.win__bar--drag {
+  cursor: grab;
+  touch-action: none;
+}
+.win__bar--drag .win-ctl {
+  cursor: var(--cursor-default);
+}
+.app-win.is-floating {
+  position: absolute;
+  z-index: 10;
+  flex: none;
+}
+
+.win__resize {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+.win__resize--n,
+.win__resize--s {
+  left: 12px;
+  right: 12px;
+  height: 10px;
+  cursor: ns-resize;
+}
+.win__resize--n {
+  top: -6px;
+}
+.win__resize--s {
+  bottom: -6px;
+}
+.win__resize--e,
+.win__resize--w {
+  top: 12px;
+  bottom: 12px;
+  width: 10px;
+  cursor: ew-resize;
+}
+.win__resize--e {
+  right: -6px;
+}
+.win__resize--w {
+  left: -6px;
+}
+.win__resize--ne,
+.win__resize--nw,
+.win__resize--se,
+.win__resize--sw {
+  width: 18px;
+  height: 18px;
+}
+.win__resize--nw {
+  top: -6px;
+  left: -6px;
+  cursor: nwse-resize;
+}
+.win__resize--se {
+  right: -6px;
+  bottom: -6px;
+  cursor: nwse-resize;
+}
+.win__resize--ne {
+  top: -6px;
+  right: -6px;
+  cursor: nesw-resize;
+}
+.win__resize--sw {
+  bottom: -6px;
+  left: -6px;
+  cursor: nesw-resize;
+}
+
+/* While dragging: no text selection, keep the cursor steady, and stop
+   embedded pages (BROWSER.EXE iframes) from swallowing pointer events. */
+body.is-win-gesture {
+  user-select: none;
+  -webkit-user-select: none;
+}
+body.is-win-gesture iframe {
+  pointer-events: none;
+}
+body.is-win-gesture,
+body.is-win-gesture * {
+  cursor: grabbing !important;
+}
+body[data-win-cursor='n'] *,
+body[data-win-cursor='s'] * {
+  cursor: ns-resize !important;
+}
+body[data-win-cursor='e'] *,
+body[data-win-cursor='w'] * {
+  cursor: ew-resize !important;
+}
+body[data-win-cursor='nw'] *,
+body[data-win-cursor='se'] * {
+  cursor: nwse-resize !important;
+}
+body[data-win-cursor='ne'] *,
+body[data-win-cursor='sw'] * {
+  cursor: nesw-resize !important;
+}
